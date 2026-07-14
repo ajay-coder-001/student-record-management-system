@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Signup - Student Records</title>
+  <style>
+    :root{--bg:#0b1220;--card:#111a2e;--text:#e8eefc;--muted:#a9b4d0;--line:#223055;--accent:#4f8cff;--danger:#ff5a6a;--ok:#2ee59d;}
+    body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial; background:radial-gradient(1200px 600px at 20% 0%, rgba(79,140,255,.18), transparent 60%), linear-gradient(180deg,#0b1220 0%,#070b14 100%); color:var(--text);}
+    .wrap{max-width:800px;margin:0 auto; padding:24px;}
+    .card{background:rgba(17,26,46,.86); border:1px solid var(--line); border-radius:14px; box-shadow:0 10px 25px rgba(0,0,0,.25); overflow:hidden;}
+    .hd{padding:14px 16px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:12px;}
+    .hd h2{margin:0;font-size:16px;}
+    .bd{padding:16px;}
+    .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;}
+    label{font-size:12px; color:var(--muted)}
+    input{background:#0c1427; border:1px solid var(--line); color:var(--text); border-radius:10px; padding:10px 12px; outline:none; min-width:260px;}
+    button{background:var(--accent); border:none; color:white; padding:10px 12px; border-radius:10px; cursor:pointer; font-weight:650;}
+    .secondary{background:transparent; border:1px solid var(--line); color:var(--text);}
+    .msg{margin-top:12px; padding:10px 12px; border-radius:12px; border:1px solid var(--line); color:var(--muted); font-size:13px; display:none;}
+    .msg.ok{border-color:rgba(46,229,157,.35); color:#baf8df; background:rgba(46,229,157,.08);}
+    .msg.err{border-color:rgba(255,90,106,.35); color:#ffc2ca; background:rgba(255,90,106,.08);}
+    a{color:var(--accent); text-decoration:none;}
+    .footer{margin-top:14px; color:var(--muted); font-size:12px;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="hd">
+        <h2>Admin Signup</h2>
+        <div><a href="/login">Go to Login</a></div>
+      </div>
+      <div class="bd">
+        <div class="row" style="margin-bottom:10px;">
+          <div>
+            <label>Username</label><br/>
+            <input id="suUser" placeholder="e.g., admin1" />
+          </div>
+        </div>
+
+        <div class="row" style="margin-bottom:10px;">
+          <div>
+            <label>Password (min 8 chars, letters+numbers)</label><br/>
+            <input id="suPass" type="password" placeholder="e.g., Abcdef1g" />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:6px; gap:10px;">
+          <button id="btnSignup">Create Admin</button>
+          <button id="btnBack" class="secondary" onclick="location.href='/login'">Back</button>
+        </div>
+
+        <div id="msg" class="msg"></div>
+        <div class="footer">
+          Note: password must be at least <b>8</b> characters (not exact) and include at least one letter and one number.
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const API_BASE = 'http://localhost:8080';
+
+  function showMsg(text, kind){
+    const el = document.getElementById('msg');
+    el.style.display = 'block';
+    el.textContent = text;
+    el.classList.remove('ok','err');
+    if(kind) el.classList.add(kind);
+  }
+
+  function postForm(endpoint, fields){
+    const body = Object.keys(fields)
+      .map(k => encodeURIComponent(k) + '=' + encodeURIComponent(fields[k]))
+      .join('&');
+
+    return fetch(API_BASE + endpoint, {
+      method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body
+    }).then(async (res)=>{
+      const data = await res.json().catch(()=>null);
+      if(!res.ok){
+        const err = data && data.error ? data.error : 'Request failed';
+        throw new Error(err);
+      }
+      return data;
+    });
+  }
+
+  document.getElementById('btnSignup').addEventListener('click', async ()=>{
+    try{
+      const username = document.getElementById('suUser').value;
+      const password = document.getElementById('suPass').value;
+      if(!username || !password){
+        showMsg('Enter username and password.', 'err');
+        return;
+      }
+      await postForm('/admin/signup', { username, password });
+      showMsg('Create successfully', 'ok');
+      setTimeout(()=>{ location.href='/login'; }, 600);
+    }catch(e){
+      showMsg(e.message, 'err');
+    }
+  });
+</script>
+</body>
+</html>
+

@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Records - Protected</title>
+  <style>
+    :root{--bg:#0b1220;--card:#111a2e;--text:#e8eefc;--muted:#a9b4d0;--line:#223055;--accent:#4f8cff;--danger:#ff5a6a;--ok:#2ee59d;}
+    body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial; background:radial-gradient(1200px 600px at 20% 0%, rgba(79,140,255,.18), transparent 60%), linear-gradient(180deg,#0b1220 0%,#070b14 100%); color:var(--text);}
+    .wrap{max-width:1100px;margin:0 auto; padding:24px;}
+    .top{display:flex;gap:16px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap;}
+    h1{font-size:26px;margin:0; letter-spacing:0.2px;}
+    .sub{color:var(--muted); margin:0; font-size:14px; line-height:1.4;}
+
+    .card{background:rgba(17,26,46,.86); border:1px solid var(--line); border-radius:14px; box-shadow:0 10px 25px rgba(0,0,0,.25); overflow:hidden; margin-top:18px;}
+    .card .hd{padding:14px 16px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:12px;}
+    .card .hd h2{margin:0; font-size:16px;}
+    .card .bd{padding:16px;}
+
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+    label{font-size:12px; color:var(--muted);}
+    input, select{background:#0c1427; border:1px solid var(--line); color:var(--text); border-radius:10px; padding:10px 12px; outline:none; min-width:160px;}
+    input[type="number"]{min-width:130px;}
+    button{background:var(--accent); border:none; color:white; padding:10px 12px; border-radius:10px; cursor:pointer; font-weight:650;}
+    button.secondary{background:transparent; border:1px solid var(--line); color:var(--text);}
+    button.danger{background:rgba(255,90,106,.12); border:1px solid rgba(255,90,106,.35); color:#ffb4ba;}
+    button:disabled{opacity:.55; cursor:not-allowed;}
+
+    table{width:100%; border-collapse:collapse;}
+    th,td{padding:10px 10px; border-bottom:1px solid rgba(34,48,85,.7); font-size:13px; text-align:left; vertical-align:top;}
+    th{color:var(--muted); font-weight:600;}
+    tr:hover td{background:rgba(79,140,255,.06);}
+    .empty{color:var(--muted); font-size:13px; padding:12px 0;}
+
+    .msg{margin-top:12px; padding:10px 12px; border-radius:12px; border:1px solid var(--line); color:var(--muted); font-size:13px; display:none;}
+    .msg.ok{border-color:rgba(46,229,157,.35); color:#baf8df; background:rgba(46,229,157,.08);}
+    .msg.err{border-color:rgba(255,90,106,.35); color:#ffc2ca; background:rgba(255,90,106,.08);}
+    .pill{padding:6px 10px; border:1px solid var(--line); border-radius:999px; color:var(--muted); font-size:12px;}
+    .footer{margin-top:16px;color:var(--muted);font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Student Records</h1>
+        <p class="sub">Protected (login required)</p>
+      </div>
+      <div style="display:flex; gap:10px; align-items:flex-start; flex-wrap:wrap;">
+        <div class="pill">Endpoints: /list /add /student /remove /sort /filter/*</div>
+        <button id="btnLogout" class="secondary" style="align-self:flex-start;">Logout</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd">
+        <h2>Manage Students</h2>
+        <div class="row" style="gap:10px;">
+          <button id="btnRefresh" class="secondary">Refresh</button>
+        </div>
+      </div>
+      <div class="bd">
+        <div class="row" style="margin-bottom:12px;">
+          <div>
+            <label>Search by ID</label><br/>
+            <input id="sid" type="number" placeholder="e.g., 1001" />
+          </div>
+          <div style="align-self:flex-end;">
+            <button id="btnSearch">Search</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-bottom:12px;">
+          <div>
+            <label>Sort</label><br/>
+            <select id="sortKind">
+              <option value="1">ID (ascending)</option>
+              <option value="2">Name (A-Z)</option>
+              <option value="3">GPA (high → low)</option>
+              <option value="4">Course (A-Z)</option>
+            </select>
+          </div>
+          <div style="align-self:flex-end;">
+            <button id="btnSort">Sort</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-bottom:12px;">
+          <div>
+            <label>Filter by Course (exact)</label><br/>
+            <input id="course" placeholder="e.g., Math" />
+          </div>
+          <div style="align-self:flex-end;">
+            <button id="btnFilterCourse" class="secondary">Filter</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-bottom:12px;">
+          <div>
+            <label>Filter by GPA (min / max)</label><br/>
+            <div class="row">
+              <input id="minGpa" type="number" step="0.01" placeholder="min" />
+              <input id="maxGpa" type="number" step="0.01" placeholder="max" />
+            </div>
+          </div>
+          <div style="align-self:flex-end;">
+            <button id="btnFilterGpa" class="secondary">Filter</button>
+          </div>
+        </div>
+
+        <div style="overflow:auto; border-radius:12px; border:1px solid rgba(34,48,85,.7);">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:90px;">ID</th>
+                <th>Name</th>
+                <th>Course</th>
+                <th style="width:120px;">GPA</th>
+              </tr>
+            </thead>
+            <tbody id="tbody">
+              <tr><td colspan="4"><div class="empty">Loading…</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="msg" class="msg"></div>
+
+        <div class="footer">If you see 401, login again.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd">
+        <h2>Add / Remove</h2>
+        <div class="pill">Local actions</div>
+      </div>
+      <div class="bd">
+        <div class="row" style="margin-bottom:10px;">
+          <div>
+            <label>ID</label><br/>
+            <input id="addId" type="number" placeholder="1004" />
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <div>
+            <label>Name</label><br/>
+            <input id="addName" placeholder="e.g., David" />
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <div>
+            <label>Course</label><br/>
+            <input id="addCourse" placeholder="e.g., Biology" />
+          </div>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <div>
+            <label>GPA</label><br/>
+            <input id="addGpa" type="number" step="0.01" placeholder="3.80" />
+          </div>
+        </div>
+
+        <div class="row" style="gap:10px;">
+          <button id="btnAdd">Add Student</button>
+          <button id="btnRemove" class="danger">Remove by ID</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const API_BASE = 'http://localhost:8080';
+
+  function setMsg(text, kind){
+    const el = document.getElementById('msg');
+    el.style.display = 'block';
+    el.textContent = text;
+    el.classList.remove('ok','err');
+    if(kind) el.classList.add(kind);
+  }
+  function clearMsg(){
+    const el = document.getElementById('msg');
+    el.style.display = 'none';
+    el.textContent = '';
+  }
+
+  function renderStudents(list){
+    const tbody = document.getElementById('tbody');
+    tbody.innerHTML = '';
+    if(!list || list.length === 0){
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td colspan="4"><div class="empty">No results</div></td>';
+      tbody.appendChild(tr);
+      return;
+    }
+    for(const s of list){
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${s.id}</td>
+        <td>${s.name}</td>
+        <td>${s.course}</td>
+        <td>${Number(s.gpa).toFixed(2)}</td>
+      `;
+      tbody.appendChild(tr);
+    }
+  }
+
+  async function getList(){
+    const res = await fetch(API_BASE + '/list');
+    if(!res.ok) throw new Error('Failed to load list');
+    return await res.json();
+  }
+
+  function postForm(endpoint, fields){
+    const body = Object.keys(fields)
+      .map(k => encodeURIComponent(k) + '=' + encodeURIComponent(fields[k]))
+      .join('&');
+
+    return fetch(API_BASE + endpoint, {
+      method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body
+    }).then(async (res)=>{
+      const data = await res.json().catch(()=>null);
+      if(!res.ok){
+        const err = data && data.error ? data.error : 'Request failed';
+        throw new Error(err);
+      }
+      return data;
+    });
+  }
+
+  async function refresh(){
+    clearMsg();
+    document.getElementById('tbody').innerHTML = '<tr><td colspan="4"><div class="empty">Loading…</div></td></tr>';
+    const list = await getList();
+    renderStudents(list);
+  }
+
+  document.getElementById('btnRefresh').addEventListener('click', refresh);
+
+  document.getElementById('btnSearch').addEventListener('click', async ()=>{
+    try{
+      clearMsg();
+      const id = document.getElementById('sid').value;
+      if(!id){ setMsg('Enter an ID to search.', 'err'); return; }
+      const res = await fetch(API_BASE + '/student?id=' + encodeURIComponent(id));
+      const data = await res.json();
+      if(!res.ok){ setMsg(data.error || 'Not found', 'err'); return; }
+      renderStudents([data]);
+      setMsg('Student found.', 'ok');
+    }catch(e){ setMsg(e.message, 'err'); }
+  });
+
+  document.getElementById('btnSort').addEventListener('click', async ()=>{
+    try{
+      clearMsg();
+      const kind = document.getElementById('sortKind').value;
+      await postForm('/sort', { kind });
+      await refresh();
+      setMsg('Sorted.', 'ok');
+    }catch(e){ setMsg(e.message, 'err'); }
+  });
+
+  document.getElementById('btnFilterCourse').addEventListener('click', async ()=>{
+    try{
+      clearMsg();
+      const course = document.getElementById('course').value;
+      if(!course){ setMsg('Enter a course name.', 'err'); return; }
+      const res = await postForm('/filter/course', { course });
+      renderStudents(res);
+      setMsg('Filtered by course.', 'ok');
+    }catch(e){ setMsg(e.message, 'err'); }
+  });
+
+  document.getElementById('btnFilterGpa').addEventListener('click', async ()=>{
+    try{
+      clearMsg();
+      const minGpa = document.getElementById('minGpa').value;
+      const maxGpa = document.getElementById('maxGpa').value;
+      if(minGpa === '' || maxGpa === ''){ setMsg('Enter min and max GPA.', 'err'); return; }
+      const res = await postForm('/filter/gpa', { min: minGpa, max: maxGpa });
+      renderStudents(res);
+      setMsg('Filtered by GPA range.', 'ok');
+    }catch(e){ setMsg(e.message, 'err'); }
+  });
+
+  document.getElementById('btnAdd').addEventListener('click', async ()=>{
+    try{
+      clearMsg();
+      const id = document.getElementById('addId').value;
+      const name = document.getElementById('addName').value;
+      const course = document.getElementById('addCourse').value;
+      const gpa = document.getElementById('addGpa').value;
+
+      if(!id || !name || !course || gpa === ''){ setMsg('Fill all fields to add a student.', 'err'); return; }
+      await postForm('/add', { id, name, course, gpa });
+      await refresh();
+      setMsg('Student added.', 'ok');
+    }catch(e){ setMsg(e.message, 'err'); }
+  });
+
+  document.getElementById('btnRemove').addEventListener('click', async ()=>{
+    try{
+      clearMsg();
+      const id = document.getElementById('addId').value;
+      if(!id){ setMsg('Enter an ID in the Add panel to remove.', 'err'); return; }
+      await postForm('/remove', { id });
+      await refresh();
+      setMsg('Student removed.', 'ok');
+    }catch(e){ setMsg(e.message, 'err'); }
+  });
+
+  document.getElementById('btnLogout').addEventListener('click', async ()=>{
+    try{
+      // logout endpoint accepts POST and uses cookie; our server clears session.
+      await postForm('/admin/logout', {});
+    }catch(_e){}
+    location.href='/';
+  });
+
+  // initial load
+  refresh().catch(e=>{
+    renderStudents([]);
+    setMsg(e.message || 'Server not running', 'err');
+  });
+</script>
+</body>
+</html>
+

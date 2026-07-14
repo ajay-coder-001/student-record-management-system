@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Record Management System (C++ Console)</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;margin:24px;max-width:900px}
+    code,pre{background:#f5f5f5;padding:2px 6px;border-radius:4px}
+    pre{padding:12px;overflow:auto}
+    .card{border:1px solid #ddd;border-radius:10px;padding:16px;margin:12px 0}
+    a{color:#0b63ce}
+  </style>
+</head>
+<body>
+  <h1>Student Record Management System</h1>
+<p>This project now runs as an <b>interactive local web app</b>.</p>
+
+  <div class="card">
+    <h2>1) Start the web server</h2>
+    <pre>cd C:/Users/jiaja/Desktop/StudentRecordManagementSystem
+
+g++ -std=c++17 .\src\student_http_server.cpp .\src\student_api.cpp -I.\include -o server.exe
+
+server.exe</pre>
+    <p>Then open: <code>http://localhost:8080</code></p>
+  </div>
+
+
+  <div class="card">
+    <h2>What you can do in the menu</h2>
+    <ul>
+      <li>Add student</li>
+      <li>Remove by ID</li>
+      <li>Get by ID using <code>std::map</code></li>
+      <li>Sort using <code>std::sort</code></li>
+      <li>Filter by course / GPA range</li>
+      <li>Binary search by ID (after sorting by ID)</li>
+      <li>Save/load records to a text file</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>API layer</h2>
+    <p>Public API is in <code>include/student_api.h</code> and implemented in <code>src/student_api.cpp</code>.</p>
+  </div>
+
+  <p><i>Open this file in your browser:</i> double-click <code>index.html</code> in the project folder.</p>
+</body>
+</html>
+
